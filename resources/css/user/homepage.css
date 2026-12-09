@@ -1,0 +1,448 @@
+@import './base.css';
+
+/* Page foundation */
+
+.ts-homepage {
+    --ts-home-ink: #003c35;
+    --ts-home-accent: #17bca6;
+    --ts-home-header-height: clamp(88px, 8.333333vw, 120px);
+    margin: 0;
+    background: #ffffff;
+    color: var(--ts-home-ink);
+    font-family: 'Poppins', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ts-homepage *,
+.ts-homepage *::before,
+.ts-homepage *::after {
+    box-sizing: border-box;
+}
+
+.ts-homepage :where(a) {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ts-homepage a:focus-visible {
+    outline: 3px solid var(--ts-home-ink);
+    outline-offset: 5px;
+}
+
+.ts-home-skip {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 10;
+    padding: 12px 18px;
+    transform: translateY(-180%);
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 14px;
+}
+
+.ts-home-skip:focus {
+    transform: translateY(0);
+}
+
+/* Header and brand */
+
+.ts-home-header {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--ts-home-header-height);
+    padding-inline: 3.8% 5%;
+    background: #fcfefd;
+    box-shadow: 0 3px 4px rgb(0 0 0 / 22%);
+}
+
+.ts-home-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ts-home-brand-image {
+    display: block;
+    width: clamp(70px, 6.388889vw, 92px);
+    height: auto;
+}
+
+.ts-home-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.ts-home-brand-name {
+    color: #19bca8;
+    font-size: clamp(29px, 2.916667vw, 42px);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ts-home-brand-tagline {
+    color: #173c16;
+    font-size: clamp(9px, 0.902778vw, 13px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.ts-home-sign-in {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(118px, 10.416667vw, 150px);
+    min-height: clamp(46px, 4.166667vw, 60px);
+    border: 1px solid #64bcba;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 3px 3px rgb(0 0 0 / 20%);
+    color: #008779;
+    font-size: clamp(14px, 1.25vw, 18px);
+    font-weight: 700;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ts-home-sign-in:hover {
+    background: #edf9f5;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 16%);
+}
+
+/* Hero background */
+
+.ts-home-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: max(62.777778vw, calc(100svh - var(--ts-home-header-height)));
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.ts-home-decoration,
+.ts-home-collage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ts-home-decoration {
+    z-index: -1;
+}
+
+.ts-home-ribbon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.ts-home-soft-shape {
+    position: absolute;
+    top: 57.5%;
+    left: -3.5%;
+    width: 30.486111%;
+    height: auto;
+}
+
+.ts-home-bottom-wave {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: auto;
+}
+
+/* Hero introduction */
+
+.ts-home-copy {
+    position: relative;
+    z-index: 2;
+    width: 43%;
+    padding-top: 8.333333vw;
+    margin-left: 4.861111%;
+}
+
+.ts-home-eyebrow {
+    margin: 0 0 5px;
+    color: var(--ts-home-accent);
+    font-size: 2.083333vw;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.ts-home-title {
+    margin: 0 0 9px 16px;
+    font-size: 5.277778vw;
+    font-weight: 700;
+    letter-spacing: -0.055556vw;
+    line-height: 1.48;
+}
+
+.ts-home-title span,
+.ts-home-description span {
+    display: block;
+}
+
+.ts-home-description {
+    margin: 0 0 30px;
+    color: #111111;
+    font-size: 1.388889vw;
+    line-height: 1.4;
+}
+
+.ts-home-get-started {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    width: 27.083333vw;
+    min-height: 4.027778vw;
+    padding: 12px 24px;
+    border-radius: 6px;
+    background: linear-gradient(105deg, #0dbda3, #00aa90);
+    box-shadow: 0 4px 5px rgb(0 0 0 / 22%);
+    color: #ffffff;
+    font-size: 1.388889vw;
+    line-height: 1.4;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ts-home-get-started:hover {
+    background: #009d87;
+    box-shadow: 0 5px 9px rgb(0 0 0 / 20%);
+}
+
+.ts-home-arrow {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.ts-home-account-note {
+    width: fit-content;
+    margin: 21px 0 0;
+    color: #111111;
+    font-size: 1.111111vw;
+    line-height: 1.5;
+    scroll-margin-block: 24px;
+}
+
+.ts-home-account-note:focus-visible {
+    outline: 2px solid var(--ts-home-ink);
+    outline-offset: 5px;
+}
+
+/* Diamond photo arrangement */
+
+.ts-home-collage {
+    z-index: 1;
+}
+
+.ts-home-diamond-outline {
+    position: absolute;
+    top: 3.4%;
+    left: 38.3%;
+    width: 52.569444%;
+    height: auto;
+}
+
+.ts-home-photo {
+    position: absolute;
+    display: block;
+    height: auto;
+}
+
+.ts-home-photo-left {
+    top: 36.8%;
+    left: 41.4%;
+    z-index: 1;
+    width: 29.722222%;
+}
+
+.ts-home-photo-right {
+    top: 45.3%;
+    left: 65.4%;
+    z-index: 1;
+    width: 27.847222%;
+}
+
+.ts-home-photo-main {
+    top: 0.6%;
+    left: 52%;
+    z-index: 2;
+    width: 41.736111%;
+}
+
+/* Tablet */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .ts-home-hero {
+        min-height: max(72vw, calc(100svh - var(--ts-home-header-height)));
+    }
+
+    .ts-home-copy {
+        padding-top: 11vw;
+    }
+
+    .ts-home-eyebrow {
+        font-size: 18px;
+    }
+
+    .ts-home-description {
+        font-size: 14px;
+    }
+
+    .ts-home-get-started {
+        min-height: 48px;
+        font-size: 14px;
+    }
+
+    .ts-home-account-note {
+        max-width: 300px;
+        font-size: 12px;
+    }
+
+    .ts-home-collage {
+        top: 6%;
+        bottom: 6%;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .ts-home-header {
+        height: 84px;
+        padding-inline: 20px;
+    }
+
+    .ts-home-brand {
+        gap: 3px;
+    }
+
+    .ts-home-brand-image {
+        width: 58px;
+    }
+
+    .ts-home-brand-name {
+        font-size: 25px;
+    }
+
+    .ts-home-brand-tagline {
+        font-size: 7.5px;
+    }
+
+    .ts-home-sign-in {
+        width: 88px;
+        min-height: 42px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .ts-home-hero {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100svh - 84px);
+        padding-bottom: 24px;
+    }
+
+    .ts-home-ribbon {
+        opacity: 0.6;
+    }
+
+    .ts-home-soft-shape {
+        top: 28%;
+        left: -16%;
+        width: 75%;
+        opacity: 0.65;
+    }
+
+    .ts-home-copy {
+        width: auto;
+        padding-top: 44px;
+        margin-inline: 28px;
+    }
+
+    .ts-home-eyebrow {
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+    .ts-home-title {
+        margin: 0 0 18px;
+        font-size: clamp(44px, 10.5vw, 70px);
+        letter-spacing: -0.6px;
+        line-height: 1.28;
+    }
+
+    .ts-home-description {
+        max-width: 440px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .ts-home-description span {
+        display: inline;
+    }
+
+    .ts-home-get-started {
+        gap: 24px;
+        width: min(100%, 390px);
+        min-height: 52px;
+        font-size: 15px;
+    }
+
+    .ts-home-account-note {
+        margin-top: 17px;
+        font-size: 11px;
+    }
+
+    .ts-home-collage {
+        position: relative;
+        inset: auto;
+        flex-shrink: 0;
+        width: min(100%, 520px);
+        aspect-ratio: 1.3;
+        margin: 24px auto 12px;
+    }
+
+    .ts-home-diamond-outline {
+        top: 1%;
+        left: 1%;
+        width: 87%;
+    }
+
+    .ts-home-photo-main {
+        top: 0;
+        left: 24%;
+        width: 72%;
+    }
+
+    .ts-home-photo-left {
+        top: 39%;
+        left: 5%;
+        width: 48%;
+    }
+
+    .ts-home-photo-right {
+        top: 50%;
+        left: 49%;
+        width: 45%;
+    }
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+    .ts-homepage a {
+        transition: none;
+    }
+}

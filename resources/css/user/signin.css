@@ -1,0 +1,607 @@
+@import './base.css';
+
+/* Page foundation */
+
+.ts-signin-page {
+    --ts-signin-ink: #174b43;
+    --ts-signin-text: #111111;
+    --ts-signin-muted: #595959;
+    --ts-signin-border: #d7d7d7;
+    margin: 0;
+    background: #ffffff;
+    color: var(--ts-signin-text);
+    font-family: 'Poppins', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ts-signin-page *,
+.ts-signin-page *::before,
+.ts-signin-page *::after {
+    box-sizing: border-box;
+}
+
+.ts-signin-page :where(a) {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ts-signin-page :where(button, input) {
+    font: inherit;
+}
+
+.ts-signin-page :where(a, button):focus-visible {
+    outline: 3px solid var(--ts-signin-ink);
+    outline-offset: 4px;
+}
+
+.ts-signin-skip {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 5;
+    padding: 12px 18px;
+    transform: translateY(-180%);
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 14px;
+}
+
+.ts-signin-skip:focus {
+    transform: translateY(0);
+}
+
+.ts-signin-layout {
+    display: grid;
+    grid-template-columns: 47.430556% 52.569444%;
+    min-height: 100svh;
+}
+
+/* Photo panel and brand */
+
+.ts-signin-visual {
+    position: relative;
+    isolation: isolate;
+    min-height: max(100svh, 780px);
+    overflow: hidden;
+    background: #c0dcd3;
+    color: var(--ts-signin-ink);
+}
+
+.ts-signin-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.ts-signin-brand {
+    position: absolute;
+    top: 10.1%;
+    left: 11.1%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ts-signin-brand-image {
+    display: block;
+    width: 80px;
+    height: auto;
+}
+
+.ts-signin-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.ts-signin-brand-name {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ts-signin-brand-tagline {
+    color: #233e36;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.ts-signin-introduction {
+    position: absolute;
+    top: 32.5%;
+    left: 21.2%;
+    width: 76%;
+}
+
+.ts-signin-intro-title {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 2.777778vw, 40px);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.ts-signin-intro-title span,
+.ts-signin-intro-description span {
+    display: block;
+}
+
+.ts-signin-intro-description {
+    margin: 0 0 0 12px;
+    color: #32463f;
+    font-size: clamp(16px, 1.388889vw, 20px);
+    line-height: 1.3;
+}
+
+.ts-signin-visual-footer {
+    position: absolute;
+    right: 16px;
+    bottom: 9.3%;
+    left: 25%;
+    margin: 0;
+    color: #35443e;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Sign-in panel and decorative roads */
+
+.ts-signin-panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: max(100svh, 780px);
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.ts-signin-road {
+    position: absolute;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+}
+
+.ts-signin-road-top {
+    top: 0;
+    left: 0;
+}
+
+.ts-signin-road-bottom {
+    right: 0;
+    bottom: 0;
+}
+
+.ts-signin-content {
+    position: relative;
+    flex-shrink: 0;
+    width: min(500px, calc(100% - 100px));
+    padding-top: clamp(160px, 19.72svh, 240px);
+    margin-inline: auto;
+    transform: translateX(16px);
+}
+
+.ts-signin-heading {
+    text-align: center;
+}
+
+.ts-signin-title {
+    margin: 0;
+    color: #080808;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.ts-signin-subtitle {
+    margin: 14px 0 0;
+    color: var(--ts-signin-muted);
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+/* Form fields and password visibility */
+
+.ts-signin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 60px;
+}
+
+.ts-signin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ts-signin-label {
+    color: #080808;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.ts-signin-input {
+    display: block;
+    width: 100%;
+    height: 56px;
+    padding: 0 20px;
+    border: 1px solid var(--ts-signin-border);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ts-signin-text);
+    font-size: 16px;
+    line-height: 1.5;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ts-signin-input::placeholder {
+    color: #9a9a9a;
+    opacity: 1;
+}
+
+.ts-signin-input:focus {
+    border-color: #078776;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(7 135 118 / 12%);
+}
+
+.ts-signin-password-field {
+    position: relative;
+}
+
+.ts-signin-password-input {
+    padding-right: 60px;
+}
+
+/* Keep the app's accessible toggle as the only password visibility control. */
+.ts-signin-password-input::-ms-reveal,
+.ts-signin-password-input::-ms-clear {
+    display: none;
+}
+
+.ts-signin-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #999999;
+    cursor: pointer;
+}
+
+.ts-signin-password-toggle:hover {
+    background: #f0f7f4;
+    color: var(--ts-signin-ink);
+}
+
+.ts-signin-password-toggle svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+}
+
+.ts-signin-eye-off,
+.ts-signin-password-toggle[aria-pressed='true'] .ts-signin-eye {
+    display: none;
+}
+
+.ts-signin-password-toggle[aria-pressed='true'] .ts-signin-eye-off {
+    display: block;
+}
+
+/* Submit button and account guidance */
+
+.ts-signin-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(105deg, #078c79, #055d51);
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, filter 160ms ease;
+}
+
+.ts-signin-submit:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 10px rgb(5 93 81 / 16%);
+}
+
+.ts-signin-arrow {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.ts-signin-status {
+    margin: -12px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #c6dfd6;
+    border-radius: 8px;
+    background: #f0f7f4;
+    color: var(--ts-signin-ink);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.ts-signin-status[hidden] {
+    display: none;
+}
+
+.ts-signin-account-note {
+    max-width: 440px;
+    margin: 32px auto 0;
+    color: var(--ts-signin-muted);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: break-word;
+}
+
+/* Keep the footer below both the account note and any sign-in feedback. */
+.ts-signin-panel-footer {
+    position: relative;
+    flex-shrink: 0;
+    padding: 48px 24px clamp(68px, 9.3svh, 120px);
+    margin: auto 0 0;
+    color: var(--ts-signin-muted);
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Tablet and compact desktop screens */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .ts-signin-brand {
+        left: 8%;
+    }
+
+    .ts-signin-brand-image {
+        width: 62px;
+    }
+
+    .ts-signin-brand-name {
+        font-size: 30px;
+    }
+
+    .ts-signin-brand-tagline {
+        font-size: 11px;
+    }
+
+    .ts-signin-introduction {
+        left: 12%;
+        width: 84%;
+    }
+
+    .ts-signin-intro-title {
+        font-size: clamp(23px, 2.777778vw, 33px);
+    }
+
+    .ts-signin-intro-description {
+        margin-left: 0;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .ts-signin-visual-footer {
+        left: 12%;
+        font-size: 13px;
+    }
+
+    .ts-signin-content {
+        width: calc(100% - 64px);
+        transform: none;
+    }
+
+    .ts-signin-title {
+        font-size: 30px;
+    }
+
+    .ts-signin-subtitle {
+        font-size: 14px;
+    }
+
+    .ts-signin-label {
+        font-size: 16px;
+    }
+
+    .ts-signin-submit {
+        font-size: 16px;
+    }
+
+    .ts-signin-account-note {
+        font-size: 12px;
+    }
+
+    .ts-signin-panel-footer {
+        font-size: 13px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .ts-signin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ts-signin-visual {
+        min-height: 300px;
+    }
+
+    .ts-signin-background {
+        object-position: center 38%;
+    }
+
+    .ts-signin-brand {
+        top: 26px;
+        left: 24px;
+        gap: 4px;
+    }
+
+    .ts-signin-brand-image {
+        width: 60px;
+    }
+
+    .ts-signin-brand-name {
+        font-size: 29px;
+    }
+
+    .ts-signin-brand-tagline {
+        font-size: 10px;
+    }
+
+    .ts-signin-introduction {
+        top: 112px;
+        left: 28px;
+        width: calc(100% - 56px);
+    }
+
+    .ts-signin-intro-title {
+        margin-bottom: 12px;
+        font-size: 26px;
+        line-height: 1.35;
+    }
+
+    .ts-signin-intro-description {
+        margin-left: 0;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .ts-signin-visual-footer {
+        bottom: 17px;
+        left: 28px;
+        font-size: 10px;
+    }
+
+    .ts-signin-panel {
+        min-height: 660px;
+    }
+
+    .ts-signin-road-top {
+        width: min(100%, 400px);
+    }
+
+    .ts-signin-content {
+        width: calc(100% - 48px);
+        max-width: 500px;
+        padding-top: 105px;
+        transform: none;
+    }
+
+    .ts-signin-title {
+        font-size: 30px;
+    }
+
+    .ts-signin-subtitle {
+        margin-top: 10px;
+        font-size: 13px;
+    }
+
+    .ts-signin-form {
+        gap: 24px;
+        margin-top: 32px;
+    }
+
+    .ts-signin-field {
+        gap: 8px;
+    }
+
+    .ts-signin-label {
+        font-size: 15px;
+    }
+
+    .ts-signin-input {
+        height: 52px;
+        padding-left: 16px;
+        font-size: 16px;
+    }
+
+    .ts-signin-submit {
+        min-height: 52px;
+        gap: 48px;
+        font-size: 16px;
+    }
+
+    .ts-signin-account-note {
+        margin-top: 24px;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .ts-signin-panel-footer {
+        padding-top: 40px;
+        padding-bottom: 68px;
+        font-size: 11px;
+    }
+
+    .ts-signin-road-bottom {
+        width: min(100%, 540px);
+    }
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+    .ts-signin-input,
+    .ts-signin-submit {
+        transition: none;
+    }
+}
+
+.ts-signin-submit:disabled {
+    cursor: wait;
+    opacity: .8;
+}
+
+.ts-signin-submit[aria-busy="true"] span::before {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 9px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    vertical-align: -2px;
+    animation: ts-signin-spin .7s linear infinite;
+}
+
+@keyframes ts-signin-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ts-signin-submit[aria-busy="true"] span::before { animation-duration: 1.8s; }
+}
