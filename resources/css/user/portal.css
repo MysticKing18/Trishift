@@ -1,4 +1,4 @@
-@import './base.css';
+﻿@import './base.css';
 
 /* Portal foundation */
 
@@ -599,6 +599,17 @@
 
 .ts-user-table-scroll {
     overflow-x: auto;
+}
+
+.ts-user-payment-history .ts-user-table-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.ts-user-payment-history .ts-user-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .ts-user-table {

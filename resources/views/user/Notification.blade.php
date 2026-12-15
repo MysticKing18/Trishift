@@ -11,7 +11,7 @@
         <p>Stay updated on your assignments and rental payments.</p>
     </div>
 
-    <section class="ts-user-card ts-user-notification-card" aria-label="Driver notifications">
+    <section class="ts-user-card ts-user-notification-card" aria-label="Driver notifications" data-read-url="{{ route('user.notifications.read') }}">
         <div class="ts-user-notification-toolbar">
             <div class="ts-user-notification-tabs" role="group" aria-label="Filter notifications">
                 <button class="is-active" type="button" data-notification-filter="all" aria-pressed="true">All</button>

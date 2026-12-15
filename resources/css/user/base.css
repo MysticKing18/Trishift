@@ -2,7 +2,7 @@
 
 @font-face {
     font-family: 'Poppins';
-    src: url('/images/user/fonts/poppins-regular.ttf') format('truetype');
+    src: url('../../../public/images/user/fonts/poppins-regular.ttf') format('truetype');
     font-style: normal;
     font-weight: 400;
     font-display: swap;
@@ -10,7 +10,7 @@
 
 @font-face {
     font-family: 'Poppins';
-    src: url('/images/user/fonts/poppins-semibold.ttf') format('truetype');
+    src: url('../../../public/images/user/fonts/poppins-semibold.ttf') format('truetype');
     font-style: normal;
     font-weight: 600;
     font-display: swap;
@@ -18,7 +18,7 @@
 
 @font-face {
     font-family: 'Poppins';
-    src: url('/images/user/fonts/poppins-bold.ttf') format('truetype');
+    src: url('../../../public/images/user/fonts/poppins-bold.ttf') format('truetype');
     font-style: normal;
     font-weight: 700;
     font-display: swap;

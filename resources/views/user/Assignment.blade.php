@@ -1,9 +1,26 @@
 @extends('layouts.user')
 @php
     $activePage = 'assignments';
-    $today = \Carbon\Carbon::today();
+    $today = now('Asia/Manila')->startOfDay();
     $selectedPeriod = request('period', 'today');
     $hasVisibleAssignment = false;
+    $orderedSegments = ($segments ?? collect())->sortBy(function ($segment) {
+        $status = $segment->assignment->status ?? 'scheduled';
+        $priority = match ($status) {
+            'active' => 0,
+            'scheduled' => 1,
+            default => 2,
+        };
+        return [$priority, -($segment->starts_at?->timestamp ?? 0)];
+    })->values();
+    $hasOpenAssignment = $orderedSegments->contains(function ($segment) use ($today) {
+        $status = $segment->assignment->status ?? 'scheduled';
+        if (! in_array($status, ['active', 'scheduled'], true)) {
+            return false;
+        }
+        $endDay = $segment->ends_at->timezone('Asia/Manila')->startOfDay();
+        return $endDay->gte($today);
+    });
 @endphp
 @section('document-title', 'Assignments')
 @section('page-title', 'Assignments')
@@ -16,8 +33,8 @@
 
     <x-user.period-filter label="Assignment date" target="assignments" :selected="$selectedPeriod" />
 
-    @if (($segments ?? collect())->isNotEmpty())
-        @foreach ($segments as $segment)
+    @if ($orderedSegments->isNotEmpty())
+        @foreach ($orderedSegments as $segment)
             @php
                 $assignment = $segment->assignment;
                 $tricycle = $segment->unit;
@@ -25,12 +42,17 @@
                 $startDate = $segment->starts_at->timezone('Asia/Manila');
                 $endDate = $segment->ends_at->timezone('Asia/Manila');
                 $filterDate = $startDate->toDateString();
-                $daysAgo = \Carbon\Carbon::parse($filterDate)->startOfDay()->diffInDays($today, false);
+                $startDay = $startDate->startOfDay();
+                $endDay = $endDate->startOfDay();
+                $status = $assignment->status ?? 'scheduled';
+                $isOpen = in_array($status, ['active', 'scheduled'], true);
                 $matchesInitialPeriod = match ($selectedPeriod) {
                     'all' => true,
-                    'today' => $daysAgo === 0,
-                    'week' => $daysAgo >= 0 && $daysAgo < 7,
-                    default => $filterDate->isSameMonth($today),
+                    'today' => $isOpen
+                        ? $endDay->gte($today)
+                        : (! $hasOpenAssignment && $startDay->lte($today) && $endDay->gte($today)),
+                    'week' => $startDay->lte($today) && $endDay->gte($today->subDays(6)),
+                    default => $startDay->lte($today->endOfMonth()) && $endDay->gte($today->startOfMonth()),
                 };
 
                 if ($matchesInitialPeriod) {
@@ -66,12 +88,22 @@
                         </div>
                         <div>
                             <dt>Date</dt>
-                            <dd>{{ $startDate->format('j F Y') }}</dd>
+                            <dd>
+                                @if ($startDate->isSameDay($endDate))
+                                    {{ $startDate->format('j F Y') }}
+                                @else
+                                    {{ $startDate->format('j F Y') }} – {{ $endDate->format('j F Y') }}
+                                @endif
+                            </dd>
                         </div>
                         <div>
                             <dt>Operating Period</dt>
                             <dd>
-                                {{ $startDate->format('g:i A') }} – {{ $endDate->format('g:i A') }}
+                                @if ($startDate->isSameDay($endDate))
+                                    {{ $startDate->format('g:i A') }} – {{ $endDate->format('g:i A') }}
+                                @else
+                                    {{ $startDate->format('j M, g:i A') }} – {{ $endDate->format('j M, g:i A') }}
+                                @endif
                             </dd>
                         </div>
                         <div>

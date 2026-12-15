@@ -9,7 +9,7 @@
         <p>View your payment records and rental history.</p>
     </div>
 
-    <x-user.period-filter label="Payment date" target="payments" :selected="request('period', 'today')" />
+    <x-user.period-filter label="Payment date" target="payments" :selected="request('period', 'all')" />
 
     <section class="ts-user-card ts-user-payment-history" aria-labelledby="payment-history-heading">
         <div class="ts-user-card-heading">

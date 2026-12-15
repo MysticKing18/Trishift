@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="TriShift Driver Portal. View your tricycle assignments, schedule, and rental payment records in one place.">
     <title>TriShift | Driver Portal</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/user/luke-logo.png') }}">
 
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
 </head>

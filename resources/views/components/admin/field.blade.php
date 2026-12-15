@@ -1,9 +1,10 @@
-@props(['label', 'name', 'type' => 'text', 'required' => true])
+@props(['label', 'name', 'id' => null, 'type' => 'text', 'required' => true])
+@php($fieldId = $id ?? $name)
 <div class="ts-field">
-    <label for="{{ $name }}">{{ $label }}</label>
+    <label for="{{ $fieldId }}">{{ $label }}@if($required) <span class="ts-required" aria-hidden="true">*</span>@endif</label>
     @if($type === 'select')
-        <select id="{{ $name }}" name="{{ $name }}" {{ $attributes->class(['form-select']) }} @required($required)>{{ $slot }}</select>
+        <select id="{{ $fieldId }}" name="{{ $name }}" {{ $attributes->class(['form-select']) }} @required($required)>{{ $slot }}</select>
     @else
-        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" {{ $attributes->class(['form-control']) }} @required($required)>
+        <input id="{{ $fieldId }}" name="{{ $name }}" type="{{ $type }}" {{ $attributes->class(['form-control']) }} @required($required)>
     @endif
 </div>

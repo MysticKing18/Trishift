@@ -67,7 +67,7 @@ function setupNavigation() {
     close(false);
 }
 
-/* Period filters use the reference's sample date in frontend preview routes. */
+/* Compare calendar dates using the Manila business date supplied by Laravel. */
 
 function matchesPeriod(date, period) {
     if (period === 'all') {
@@ -76,7 +76,7 @@ function matchesPeriod(date, period) {
 
     const reference = new Date(`${document.body.dataset.previewDate}T12:00:00`);
     const value = new Date(`${date}T12:00:00`);
-    const daysAgo = (reference - value) / 86400000;
+    const daysAgo = Math.round((reference - value) / 86400000);
 
     if (period === 'today') {
         return daysAgo === 0;
@@ -87,6 +87,30 @@ function matchesPeriod(date, period) {
     }
 
     return value.getMonth() === reference.getMonth() && value.getFullYear() === reference.getFullYear();
+}
+
+function matchesAssignmentPeriod(startDate, endDate, period) {
+    if (period === 'all') {
+        return true;
+    }
+
+    const reference = new Date(`${document.body.dataset.previewDate}T12:00:00`);
+    const start = new Date(`${startDate}T12:00:00`);
+    const end = new Date(`${endDate || startDate}T12:00:00`);
+
+    if (period === 'today') {
+        return start <= reference && end >= reference;
+    }
+
+    if (period === 'week') {
+        const weekStart = new Date(reference);
+        weekStart.setDate(weekStart.getDate() - 6);
+        return start <= reference && end >= weekStart;
+    }
+
+    const monthStart = new Date(reference.getFullYear(), reference.getMonth(), 1, 12, 0, 0);
+    const monthEnd = new Date(reference.getFullYear(), reference.getMonth() + 1, 0, 12, 0, 0);
+    return start <= monthEnd && end >= monthStart;
 }
 
 function setupFilters() {
@@ -103,7 +127,7 @@ function setupFilters() {
         });
 
         if (emptyPayments) {
-            emptyPayments.hidden = rows.some((row) => !row.hidden);
+            emptyPayments.hidden = !rows.length || rows.some((row) => !row.hidden);
         }
 
         announce(`${rows.filter((row) => !row.hidden).length} payments shown.`);
@@ -112,9 +136,27 @@ function setupFilters() {
     const filterAssignments = (selected, shouldAnnounce = true) => {
         const cards = [...document.querySelectorAll('[data-assignment-card]')];
         const empty = document.querySelector('[data-assignment-empty]');
+        const previewDate = document.body.dataset.previewDate;
+        const hasOpenAssignment = selected === 'today' && cards.some((card) => {
+            const end = card.dataset.endDate || card.dataset.recordDate;
+            const status = card.dataset.status || 'scheduled';
+            return (status === 'active' || status === 'scheduled') && end >= previewDate;
+        });
 
         cards.forEach((card) => {
-            card.hidden = !matchesPeriod(card.dataset.recordDate, selected);
+            const start = card.dataset.startDate || card.dataset.recordDate;
+            const end = card.dataset.endDate || start;
+            const status = card.dataset.status || 'scheduled';
+            const isOpen = status === 'active' || status === 'scheduled';
+
+            if (selected === 'today') {
+                card.hidden = isOpen
+                    ? end < previewDate
+                    : (hasOpenAssignment || !matchesAssignmentPeriod(start, end, 'today'));
+                return;
+            }
+
+            card.hidden = !matchesAssignmentPeriod(start, end, selected);
         });
 
         const anyVisible = cards.some((card) => !card.hidden);
@@ -198,7 +240,7 @@ function setupDialogs() {
     });
 }
 
-/* Notifications persist read state to the backend session. */
+/* Notifications persist read state to the database. */
 
 function setupNotifications() {
     const notifications = [...document.querySelectorAll('[data-notification]')];
@@ -219,7 +261,7 @@ function setupNotifications() {
         }
 
         try {
-            const response = await fetch('/user/notifications/read', {
+            const response = await fetch(document.querySelector('[data-read-url]').dataset.readUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -228,7 +270,7 @@ function setupNotifications() {
             },
             body: JSON.stringify(key ? { key } : {}),
             });
-            if (!response.ok) throw new Error('Notification update failed.');
+            if (!response.ok || (await response.json()).status !== 'ok') throw new Error('Notification update failed.');
             return true;
         } catch {
             announce('Could not save notification read status. Refresh and try again.');
@@ -289,29 +331,30 @@ function setupNotifications() {
 
     markAll?.addEventListener('click', async () => {
         markAll.disabled = true;
+        if (!await persistReadState()) {
+            markAll.disabled = false;
+            return;
+        }
         notifications.forEach((notification) => {
             notification.classList.remove('is-unread');
             notification.querySelector('.ts-user-unread-dot')?.remove();
         });
         refresh();
-        if (await persistReadState()) announce('All notifications marked as read.');
-        else markAll.disabled = false;
+        announce('All notifications marked as read.');
     });
 
     notifications.forEach((notification) => {
-        notification.addEventListener('click', () => {
+        notification.addEventListener('click', async () => {
             const dialog = document.querySelector('#notification-details');
             const wasUnread = notification.classList.contains('is-unread');
 
             dialog.querySelector('[data-notification-dialog-title]').textContent = notification.dataset.notificationTitle;
             dialog.querySelector('[data-notification-dialog-message]').textContent = notification.dataset.notificationMessage;
-            notification.classList.remove('is-unread');
-            notification.querySelector('.ts-user-unread-dot')?.remove();
             dialog.showModal();
-            refresh();
-
-            if (wasUnread && notification.dataset.notificationKey) {
-                persistReadState(notification.dataset.notificationKey);
+            if (wasUnread && notification.dataset.notificationKey && await persistReadState(notification.dataset.notificationKey)) {
+                notification.classList.remove('is-unread');
+                notification.querySelector('.ts-user-unread-dot')?.remove();
+                refresh();
             }
         });
     });

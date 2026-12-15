@@ -1,6 +1,6 @@
 @php
     $user = auth()->user();
-    $unreadCount = \App\Http\Controllers\User\NotificationController::unreadCountFor($user);
+    $unreadCount = $notificationCount ?? \App\Http\Controllers\User\NotificationController::unreadCountFor($user);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -10,9 +10,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
     <title>@yield('document-title') | TriShift</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/user/luke-logo.png') }}">
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
 </head>
-<body class="ts-user-portal" data-page="{{ $activePage }}" data-preview-date="{{ now()->toDateString() }}">
+<body class="ts-user-portal" data-page="{{ $activePage }}" data-preview-date="{{ now('Asia/Manila')->toDateString() }}">
     <a class="ts-user-skip" href="#user-content">Skip to content</a>
 
     @include('components.user.sidebar', ['unreadCount' => $unreadCount])

@@ -16,15 +16,29 @@ class AuthController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-        $key = Str::lower($data['email']).'|'.$request->ip();
+        $data = $request->validate([
+            'username' => ['required_without:email', 'nullable', 'string', 'max:255'],
+            'email' => ['required_without:username', 'nullable', 'email', 'max:255'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $errorField = $request->filled('username') || ! $request->filled('email') ? 'username' : 'email';
+        $identifier = Str::lower(trim((string) ($data['username'] ?? $data['email'])));
+        $key = $identifier.'|'.$request->ip();
+
         if (RateLimiter::tooManyAttempts('login:'.$key, 5)) {
-            throw ValidationException::withMessages(['email' => 'Too many login attempts. Try again in '.RateLimiter::availableIn('login:'.$key).' seconds.']);
+            throw ValidationException::withMessages([$errorField => 'Too many login attempts. Try again in '.RateLimiter::availableIn('login:'.$key).' seconds.']);
         }
-        if (! Auth::attempt($data, $request->boolean('remember'))) {
+
+        $remember = $request->boolean('remember');
+        $authenticated = Auth::attempt(['username' => $identifier, 'password' => $data['password']], $remember)
+            || (str_contains($identifier, '@') && Auth::attempt(['email' => $identifier, 'password' => $data['password']], $remember));
+
+        if (! $authenticated) {
             RateLimiter::hit('login:'.$key, 60);
-            throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
+            throw ValidationException::withMessages([$errorField => 'These credentials do not match our records.']);
         }
+
         RateLimiter::clear('login:'.$key);
         $request->session()->regenerate();
 
@@ -32,7 +46,7 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            throw ValidationException::withMessages(['email' => 'This account is not active. Contact your system administrator.']);
+            throw ValidationException::withMessages([$errorField => 'This account is not active. Contact your system administrator.']);
         }
 
         if ($request->user()->role === 'driver') {
@@ -41,7 +55,7 @@ class AuthController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                throw ValidationException::withMessages(['email' => 'This driver account is not active. Contact your system administrator.']);
+                throw ValidationException::withMessages([$errorField => 'This driver account is not active. Contact your system administrator.']);
             }
         }
 

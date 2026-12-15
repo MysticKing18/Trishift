@@ -23,8 +23,8 @@ class DashboardController extends Controller
         $today = $now->toDateString();
         $todayAssignment = AssignmentSegment::query()->with(['assignment', 'unit'])
             ->where('driver_id', $driver->id)
-            ->where('starts_at', '<', $now->endOfDay())
-            ->where('ends_at', '>', $now->startOfDay())
+            ->where('starts_at', '<', $now->startOfDay()->addDay()->utc())
+            ->where('ends_at', '>', $now->startOfDay()->utc())
             ->whereHas('assignment', fn ($query) => $query->whereIn('status', ['scheduled', 'active']))
             ->orderBy('starts_at')->first();
 

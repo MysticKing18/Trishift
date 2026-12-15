@@ -7,7 +7,7 @@ use App\Models\AssignmentSegment;
 use App\Models\MaintenanceRecord;
 use App\Models\RentalCollection;
 use App\Models\RentalPayment;
-use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,40 +20,62 @@ class NotificationController extends Controller
         return $user?->driver;
     }
 
-    private static function recordsFor($driver): array
+    private static function recordsFor($driver, bool $badgeOnly = false): array
     {
         if (! $driver) return [collect(), collect(), collect(), collect()];
 
-        $segments = AssignmentSegment::query()->with(['assignment', 'unit'])
+        $cacheKey = 'notification.records.'.$driver->id;
+        if (request()->attributes->has($cacheKey)) {
+            return request()->attributes->get($cacheKey);
+        }
+        // Only the notification list needs full history and related display data.
+        $cutoff = now()->subDay();
+        $segments = AssignmentSegment::query()
+            ->when($badgeOnly, fn ($q) => $q->whereRaw('COALESCE(created_at, starts_at) > ?', [$cutoff]),
+                fn ($q) => $q->with(['assignment', 'unit']))
             ->where('driver_id', $driver->id)->latest('created_at')->get();
-        $payments = RentalPayment::query()->with(['collection', 'unit'])
+        $payments = RentalPayment::query()
+            ->when($badgeOnly, fn ($q) => $q->whereRaw('COALESCE(created_at, received_at) > ?', [$cutoff]),
+                fn ($q) => $q->with(['collection', 'unit']))
             ->where('status', 'recorded')
             ->where('driver_id', $driver->id)
             ->latest('created_at')->get();
-        $unitIds = $segments->pluck('unit_id')->unique()->values();
-        $maintenance = MaintenanceRecord::query()->with('unit')->whereIn('unit_id', $unitIds)
+        $unitIds = AssignmentSegment::where('driver_id', $driver->id)->select('unit_id');
+        $maintenance = MaintenanceRecord::query()
+            ->when($badgeOnly, fn ($q) => $q->whereRaw('COALESCE(updated_at, service_date) > ?', [$cutoff]),
+                fn ($q) => $q->with('unit'))
+            ->whereIn('unit_id', $unitIds)
             ->latest('updated_at')->get();
-        $collections = RentalCollection::query()->with(['assignment.unit', 'payments'])
+        $collections = RentalCollection::query()->with('payments')
+            ->when($badgeOnly, fn ($q) => $q->whereRaw('COALESCE(created_at, due_on) > ?', [$cutoff]),
+                fn ($q) => $q->with('assignment.unit'))
             ->where('status', 'open')
             ->whereHas('assignment', fn ($query) => $query->where('original_driver_id', $driver->id))
             ->latest('due_on')->get()
             ->filter(fn ($collection) => (float) $collection->expected_amount > (float) $collection->payments->where('status', 'recorded')->sum('amount_received'));
 
-        return [$segments, $payments, $maintenance, $collections];
+        $records = [$segments, $payments, $maintenance, $collections];
+        if (! $badgeOnly) {
+            request()->attributes->set($cacheKey, $records);
+        }
+
+        return $records;
     }
 
     private static function readState(): array
     {
-        $readAt = session('driver_notifications_read_at');
-        $cutoff = $readAt ? CarbonImmutable::parse($readAt)->max(now()->subDay()) : now()->subDay();
-        return [$cutoff, session('driver_read_notification_keys', [])];
+        $cutoff = now()->subDay();
+        $keys = DB::table('notification_reads')->where('user_id', Auth::id())
+            ->where('read_at', '>=', $cutoff)->pluck('event_key')->all();
+
+        return [$cutoff, $keys];
     }
 
     public static function unreadCountFor($user): int
     {
         $driver = self::driverFor($user);
         if (! $driver) return 0;
-        [$segments, $payments, $maintenance, $collections] = self::recordsFor($driver);
+        [$segments, $payments, $maintenance, $collections] = self::recordsFor($driver, true);
         [$cutoff, $readKeys] = self::readState();
 
         return $segments->filter(fn ($segment) => ($segment->created_at ?? $segment->starts_at)->greaterThan($cutoff)
@@ -131,9 +153,14 @@ class NotificationController extends Controller
             ];
         });
 
+        $today = now('Asia/Manila');
         $groupedNotifications = $assignmentItems->concat($paymentItems)->concat($maintenanceItems)->concat($collectionItems)->sortByDesc('timestamp')->values()
-            ->groupBy(fn ($item) => $item['timestamp']->isToday() ? 'Today'
-                : ($item['timestamp']->isYesterday() ? 'Yesterday' : $item['timestamp']->format('j F Y')));
+            ->groupBy(function ($item) use ($today) {
+                $local = $item['timestamp']->timezone('Asia/Manila');
+
+                return $local->isSameDay($today) ? 'Today'
+                    : ($local->isSameDay($today->subDay()) ? 'Yesterday' : $local->format('j F Y'));
+            });
 
         return view('user.Notification', compact('groupedNotifications'));
     }
@@ -143,7 +170,7 @@ class NotificationController extends Controller
         $driver = self::driverFor(Auth::user());
         abort_unless($driver && $driver->status === 'active' && ! $driver->archived_at, 403);
         [$segments, $payments, $maintenance, $collections] = self::recordsFor($driver);
-        $readKeys = session('driver_read_notification_keys', []);
+        $readKeys = [];
 
         if ($request->filled('key')) {
             $data = $request->validate(['key' => ['required', 'string', 'regex:/^(assignment|payment|maintenance|collection)_\d+$/']]);
@@ -163,11 +190,15 @@ class NotificationController extends Controller
                 $payments->map(fn ($payment) => 'payment_'.$payment->id)->all(),
                 $maintenance->map(fn ($record) => 'maintenance_'.$record->id)->all(),
                 $collections->map(fn ($collection) => 'collection_'.$collection->id)->all());
-            session(['driver_notifications_read_at' => now()->toDateTimeString()]);
         }
 
-        session(['driver_read_notification_keys' => array_values(array_unique($readKeys))]);
-        session()->save();
+        DB::transaction(function () use ($readKeys) {
+            foreach (array_chunk($readKeys, 250) as $keys) {
+                DB::table('notification_reads')->upsert(array_map(fn ($key) => [
+                    'user_id' => Auth::id(), 'event_key' => $key, 'read_at' => now(),
+                ], $keys), ['user_id', 'event_key'], ['read_at']);
+            }
+        });
 
         return response()->json(['status' => 'ok', 'unread_count' => self::unreadCountFor(Auth::user())]);
     }

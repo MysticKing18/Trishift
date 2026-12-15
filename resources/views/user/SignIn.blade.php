@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Sign in to your TriShift account to view your assignments and rental payment records.">
     <title>Sign In | TriShift</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/user/luke-logo.png') }}">
 
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
 </head>
@@ -81,14 +82,14 @@
                     @csrf
 
                     <div class="ts-signin-field">
-                        <label class="ts-signin-label" for="signin-username">Email</label>
+                        <label class="ts-signin-label" for="signin-username">Username</label>
                         <input
                             id="signin-username"
                             class="ts-signin-input"
-                            name="email"
-                            type="email"
-                            value="{{ old('email') }}"
-                            placeholder="Enter your email"
+                            name="username"
+                            type="text"
+                            value="{{ old('username') }}"
+                            placeholder="Enter your username"
                             autocomplete="username"
                             autocapitalize="none"
                             spellcheck="false"

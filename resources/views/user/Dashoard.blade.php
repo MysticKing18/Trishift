@@ -10,6 +10,17 @@
         <p>Your assignments and payments at a glance.</p>
     </div>
 
+    <nav class="ts-user-shortcuts" aria-label="Driver shortcuts">
+        <a href="{{ route('user.assignments') }}">
+            <x-user.icon name="assignments" />
+            <span><strong>My Assignments</strong>View your schedule and assigned tricycle</span>
+        </a>
+        <a href="{{ route('user.payments') }}">
+            <x-user.icon name="wallet" />
+            <span><strong>My Payments</strong>Review rental payments and history</span>
+        </a>
+    </nav>
+
     <div class="ts-user-dashboard-grid">
         <section class="ts-user-card ts-user-today-card" aria-labelledby="today-heading">
             <div class="ts-user-card-heading">
@@ -41,7 +52,7 @@
                         </div>
                     </dl>
                 @else
-                    <p>No active tricycle assignment scheduled for today ({{ now()->format('j F Y') }}).</p>
+                    <p>No active tricycle assignment scheduled for today ({{ now('Asia/Manila')->format('j F Y') }}).</p>
                 @endif
             </div>
             <a class="ts-user-outline-button" href="{{ route('user.assignments') }}">View assignment</a>

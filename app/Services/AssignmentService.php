@@ -24,6 +24,10 @@ class AssignmentService
             $start = CarbonImmutable::parse($data['starts_at'], 'Asia/Manila');
             $end = CarbonImmutable::parse($data['ends_at'], 'Asia/Manila');
             $this->validatePeriod($start, $end);
+            $days = max(1, (int) $start->startOfDay()->diffInDays($end->startOfDay()));
+            $dueDate = $start->toDateString();
+            $start = $start->utc();
+            $end = $end->utc();
             $this->lockResources([$unit->id], [$driver->id]);
             $this->assertAvailable($unit->id, $driver->id, $start, $end);
             abort_unless($unit->status === 'active' && ! $unit->archived_at, 422, 'The tricycle is not active.');
@@ -48,8 +52,8 @@ class AssignmentService
             ]);
             RentalCollection::create([
                 'assignment_id' => $assignment->id,
-                'due_on' => $start->toDateString(),
-                'expected_amount' => $unit->daily_rate,
+                'due_on' => $dueDate,
+                'expected_amount' => round((float) $unit->daily_rate * $days, 2),
                 'status' => 'open',
                 'created_by' => $actor->id,
             ]);
@@ -57,6 +61,7 @@ class AssignmentService
                 'unit_id' => $unit->id, 'driver_id' => $driver->id,
                 'starts_at' => $start->toIso8601String(), 'ends_at' => $end->toIso8601String(),
                 'initial_segment_id' => $segment->id,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             return $assignment;
@@ -67,8 +72,11 @@ class AssignmentService
     {
         return DB::transaction(function () use ($assignment, $data, $actor) {
             $assignment = Assignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
-            $swapAt = CarbonImmutable::parse($data['swap_at'], 'Asia/Manila');
-            $current = $assignment->segments()->where('starts_at', '<', $swapAt)->where('ends_at', '>', $swapAt)->lockForUpdate()->first();
+            if ($assignment->status === 'completed') {
+                throw ValidationException::withMessages(['swap_at' => 'Completed assignments cannot be swapped.']);
+            }
+            $swapAt = CarbonImmutable::parse($data['swap_at'], 'Asia/Manila')->utc();
+            $current = $assignment->segments()->where('starts_at', '<=', $swapAt)->where('ends_at', '>', $swapAt)->lockForUpdate()->first();
             if (! $current) {
                 throw ValidationException::withMessages(['swap_at' => 'Swap time must fall inside an active assignment segment.']);
             }
@@ -108,7 +116,6 @@ class AssignmentService
     private function validatePeriod(CarbonImmutable $start, CarbonImmutable $end): void
     {
         if ($end <= $start) throw ValidationException::withMessages(['ends_at' => 'End time must be later than start time.']);
-        if ($start->toDateString() !== $end->toDateString()) throw ValidationException::withMessages(['ends_at' => 'A daily assignment must begin and end on the same local date.']);
     }
 
     private function assertAvailable(int $unitId, int $driverId, CarbonImmutable $start, CarbonImmutable $end, ?int $ignoreSegmentId = null): void
@@ -126,6 +133,11 @@ class AssignmentService
 
     private function lockResources(array $unitIds, array $driverIds): void
     {
+        // SQLite serializes writes and has no PostgreSQL advisory locks.
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         sort($unitIds); sort($driverIds);
         foreach (array_unique($unitIds) as $id) DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', ['trishift:unit', $id]);
         foreach (array_unique($driverIds) as $id) DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', ['trishift:driver', $id]);
