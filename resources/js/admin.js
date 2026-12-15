@@ -91,6 +91,16 @@ export function csvText(rows) {
 function initializeAdmin() {
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const logoutForm = $('[data-logout-form]');
+    const loginUrl = logoutForm?.dataset.loginUrl || '/login';
+    const navigationType = performance.getEntriesByType?.('navigation')?.[0]?.type;
+    if (sessionStorage.getItem('ts_admin_logged_out') === '1') {
+        if (navigationType === 'back_forward') {
+            window.location.replace(loginUrl);
+            return;
+        }
+        sessionStorage.removeItem('ts_admin_logged_out');
+    }
     const value = (id) => document.getElementById(id).value.trim();
     const money = (amount) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(amount);
     const fileInput = $('#csv_file');
@@ -233,8 +243,13 @@ function initializeAdmin() {
             event.preventDefault();
             return;
         }
-        const activePage = $('[data-admin-page]:not([hidden])')?.dataset.adminPage;
-        if (activePage) sessionStorage.setItem('ts_admin_screen', activePage);
+        if (form.matches('[data-logout-form]')) {
+            sessionStorage.setItem('ts_admin_logged_out', '1');
+            sessionStorage.removeItem('ts_admin_screen');
+        } else {
+            const activePage = $('[data-admin-page]:not([hidden])')?.dataset.adminPage;
+            if (activePage) sessionStorage.setItem('ts_admin_screen', activePage);
+        }
         form.setAttribute('aria-busy', 'true');
         const buttons = new Set([
             ...form.querySelectorAll('button[type="submit"]:enabled'),
@@ -250,7 +265,15 @@ function initializeAdmin() {
             button.replaceChildren(spinner, document.createTextNode(' Processing…'));
         });
     });
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('pageshow', (event) => {
+        if (sessionStorage.getItem('ts_admin_logged_out') === '1') {
+            window.location.replace(loginUrl);
+            return;
+        }
+        if (event.persisted) {
+            window.location.reload();
+            return;
+        }
         document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
         document.querySelectorAll('button[data-pending]').forEach(button => {
             delete button.dataset.pending;

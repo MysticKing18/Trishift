@@ -41,7 +41,7 @@
             <div class="ts-account">
                 <strong>{{ auth()->user()->name }}</strong>
                 <small>{{ auth()->user()->role === 'owner' ? 'Administrator' : ucfirst(auth()->user()->role) }}</small>
-                <form method="post" action="{{ route('logout') }}" class="mt-3">
+                <form method="post" action="{{ route('logout') }}" class="mt-3" data-logout-form data-login-url="{{ route('login') }}">
                     @csrf
                     <button class="btn btn-white w-100 ts-signout-btn" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign Out</button>
                 </form>
